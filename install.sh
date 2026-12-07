@@ -4,18 +4,18 @@
 # the repo into a proper location
 
 # Settings
-GITHUB_USERNAME="vanderoost"
+GITHUB_USERNAME="evilstar9527"
 BOOTSTRAP_REPO_NAME="bootstrap"
 
-GIT_NAME="Richard van der Oost"
-GIT_EMAIL="richard@vanderoost.com"
+GIT_NAME="jasper"
+GIT_EMAIL="eve55265@gmail.com"
 
 USE_SSH=1
 SSH_DIR="$HOME/.ssh"
 SSH_KEY_FILE="$SSH_DIR/id_ed25519"
 ALLOWED_SIGNERS_FILE="$SSH_DIR/allowed_signers"
 GH_KEY_SCOPES="admin:public_key,admin:ssh_signing_key"
-GIT_DIR="$HOME/git"
+GIT_DIR="$HOME/work"
 BOOTSTRAP_DIR="$GIT_DIR/$BOOTSTRAP_REPO_NAME"
 SUDOERS_FILE="/etc/sudoers.d/bootstrap-nopasswd"
 
@@ -244,21 +244,6 @@ else
 fi
 
 green_echo "INSTALLING ALL HOMEBREW PACKAGES"
-brew trust --formula asmvik/formulae/skhd
-brew trust --formula stripe/stripe-cli/stripe
-
-# mas can no longer sign in by itself, the App Store app has to do it
-if brew bundle check --verbose --file "$BOOTSTRAP_DIR/Brewfile" 2> /dev/null \
-    | grep -q '→ App '; then
-    open -a "App Store"
-    read -r -p "Press enter once you've signed in to the App Store... " _ < /dev/tty
-fi
-
-WACOM_IS_NEW=""
-if ! brew list --cask wacom-tablet &> /dev/null; then
-    WACOM_IS_NEW="yes"
-fi
-
 BUNDLE_FAILED=""
 if ! brew bundle --no-upgrade --file "$BOOTSTRAP_DIR/Brewfile"; then
     BUNDLE_FAILED="yes"
@@ -293,109 +278,16 @@ cd "$BOOTSTRAP_DIR"
 ./spaces-setup.sh
 cd "$HOME"
 
-green_echo "LINKING THE FIREFOX USERCHROME.CSS"
-"$BOOTSTRAP_DIR/firefox-setup.sh"
+green_echo "LINKING THE GHOSTTY CONFIG"
+"$BOOTSTRAP_DIR/ghostty-setup.sh"
 
 green_echo "KEEPING FIGMAAGENT OUT OF THE LOGIN ITEMS"
 "$BOOTSTRAP_DIR/figma-setup.sh"
-
-green_echo "INSTALLING GITHUB REPOSITORIES"
-while read -r repo; do
-    if [ -d "$GIT_DIR/$repo" ]
-    then
-        echo "Refreshing the $repo repository"
-        cd "$GIT_DIR/$repo"
-        git pull
-        cd "$HOME"
-    else
-        echo "Cloning the entire $repo repository"
-        cd "$GIT_DIR"
-        git clone "git@github.com:$GITHUB_USERNAME/$repo"
-        cd $HOME
-    fi
-done < "$BOOTSTRAP_DIR/github-repos.txt"
-
-green_echo "INITIALIZING DROPBOX"
-DROPBOX_INFO="$HOME/.dropbox/info.json"
-
-# Signed in once Dropbox wrote its info file and the synced folders exist
-dropbox_ready() {
-    local path
-    [ -f "$DROPBOX_INFO" ] || return 1
-    while read -r path; do
-        [ -d "$path" ] || return 1
-    done < <(jq -r '.[].path' "$DROPBOX_INFO" 2> /dev/null)
-}
-
-if dropbox_ready; then
-    echo "All good"
-else
-    open -a Dropbox
-    echo "Waiting for the Dropbox sign-in (press enter to skip)"
-    until dropbox_ready; do
-        if read -r -t 5 _ < /dev/tty; then
-            echo "Skipping, Dropbox folders won't be linked"
-            break
-        fi
-    done
-fi
-
-green_echo "SETTING UP THE MAIL ACCOUNTS"
-MAIL_FAILED=""
-if ! "$BOOTSTRAP_DIR/mail-setup.sh"; then
-    MAIL_FAILED="yes"
-fi
-
-green_echo "DOWNLOADING AND INSTALLING DOTFILE CONFIGS"
-cd "$GIT_DIR/home"
-./install.sh
-cd "$HOME"
-
-green_echo "STARTING SKHD"
-SKHD_PLIST="$HOME/Library/LaunchAgents/com.koekeishiya.skhd.plist"
-
-# --restart-service only works on a loaded service, --start-service loads it
-skhd_start() {
-    if launchctl print "gui/$(id -u)/com.koekeishiya.skhd" &> /dev/null; then
-        skhd --restart-service
-    else
-        skhd --start-service
-    fi
-}
-
-[ -f "$SKHD_PLIST" ] || skhd --install-service
-skhd_start
-
-# skhd needs Accessibility access, which only the user can grant
-sleep 2
-if ! pgrep -x skhd &> /dev/null; then
-    echo "Allow skhd under Accessibility (use + and Cmd+Shift+G to add"
-    echo "$(readlink -f "$(command -v skhd)") if it's not listed)"
-    open "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
-    read -r -p "Press enter once skhd is allowed... " _ < /dev/tty
-    skhd_start
-fi
-
-# The Wacom driver needs permissions only the user can grant, so ask once
-if [ -n "$WACOM_IS_NEW" ] && brew list --cask wacom-tablet &> /dev/null; then
-    green_echo "ALLOWING THE WACOM DRIVER"
-    echo "Allow the Wacom entries under Accessibility"
-    open "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
-    read -r -p "Press enter once they're allowed... " _ < /dev/tty
-    echo "Allow the Wacom entries under Input Monitoring"
-    open "x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent"
-    read -r -p "Press enter once they're allowed... " _ < /dev/tty
-fi
 
 green_echo "ALL DONE"
 if [ -n "$BUNDLE_FAILED" ]; then
     echo "WARNING: some Brewfile entries failed to install, see the output above," >&2
     echo "then run: brew bundle --file $BOOTSTRAP_DIR/Brewfile" >&2
 fi
-if [ -n "$MAIL_FAILED" ]; then
-    echo "WARNING: the Mail accounts weren't set up, see the output above," >&2
-    echo "then run: $BOOTSTRAP_DIR/mail-setup.sh" >&2
-fi
-
-echo "Open a new terminal window to load the new PATH and dotfiles"
-echo "Restart the Mac to load the audio driver and the key remapping"
+echo "Open a new terminal window to load the new PATH"
+echo "Install ego lite by hand, it has no Homebrew cask"

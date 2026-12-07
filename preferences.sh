@@ -2,34 +2,10 @@
 
 # Set up preferences
 
-# Prerequisites:
-# $XDG_CONFIG_HOME set
-# Dotfiles installed
-
-GIT_DIR="$HOME/git"
-BOOTSTRAP_REPO_NAME="bootstrap"
-
 # MAC PREFERENCES
-
-# Keyboard remapping
-mkdir -p "$HOME/Library/LaunchAgents"
-cp "$GIT_DIR/$BOOTSTRAP_REPO_NAME/com.local.KeyRemapping.plist" \
-    "$HOME/Library/LaunchAgents/com.local.KeyRemapping.plist"
-
-# launchd only scans LaunchAgents at login, so load it now to apply the
-# mapping without logging out. Unload first so re-runs pick up changes
-launchctl bootout "gui/$(id -u)/com.local.KeyRemapping" 2> /dev/null
-launchctl bootstrap "gui/$(id -u)" \
-    "$HOME/Library/LaunchAgents/com.local.KeyRemapping.plist"
 
 # Disable the Character Accent Menu and Enable Key Repeat
 defaults write -globalDomain ApplePressAndHoldEnabled -bool false
-
-# Disable Ctrl+Space (60) and Ctrl+Option+Space (61) switching input sources
-defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 60 \
-    "<dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>32</integer><integer>49</integer><integer>262144</integer></array><key>type</key><string>standard</string></dict></dict>"
-defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 61 \
-    "<dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>32</integer><integer>49</integer><integer>786432</integer></array><key>type</key><string>standard</string></dict></dict>"
 
 # Expand save panel by default
 defaults write NSGlobalDomain NSNavPanelExpandedStateForSaveMode -bool true
@@ -75,8 +51,8 @@ defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad TrackpadTwoFin
 defaults write com.apple.AppleMultitouchTrackpad FirstClickThreshold -int 0
 defaults write com.apple.AppleMultitouchTrackpad SecondClickThreshold -int 0
 
-# Increase trackpad speed (0.0 - 3.0 is the normal range)
-defaults write -globalDomain com.apple.trackpad.scaling -float 5.0
+# Trackpad speed (0.0 - 3.0 is the normal range)
+defaults write -globalDomain com.apple.trackpad.scaling -float 2.0
 
 # Move spaces when opening an App
 defaults write -g AppleSpacesSwitchOnActivate -bool true

@@ -1,0 +1,43 @@
+# 重新加载配置：Cmd+Shift+,
+
+# 外观（透明、模糊、光标动画取自 vanderoost/dotfiles）
+# 固定深色：Catppuccin Mocha（Latte 的深色版本）
+theme = Catppuccin Mocha
+window-colorspace = display-p3
+background-opacity = 0.85
+background-blur = 48
+# 强制最小对比度，Ghostty 会自动调整看不清的颜色
+minimum-contrast = 1.3
+unfocused-split-opacity = 0.9
+# 隐藏标题栏和标签栏；拖动窗口要按住 Option 点窗口边框
+macos-titlebar-style = hidden
+
+# 光标移动时的拖尾动画
+custom-shader = shaders/cursor_warp.glsl
+
+font-family = "JetBrains Mono"
+font-size = 14
+font-thicken = true
+font-feature = calt
+font-feature = liga
+
+# 绑定 Cmd + ` (反引号) 为全局呼出快捷键
+keybind = global:cmd+grave_accent=toggle_quick_terminal
+quick-terminal-position = top
+quick-terminal-size = 50%
+quick-terminal-autohide = true
+
+# Claude Code 等工具里 Shift+Enter 换行
+keybind = shift+enter=text:\x1b\r
+
+window-save-state = always
+window-inherit-working-directory = true
+window-inherit-font-size = true
+window-padding-x = 4
+window-padding-y = 4
+window-padding-balance = true
+window-step-resize = false
+
+copy-on-select = clipboard
+mouse-hide-while-typing = true
+cursor-style = block

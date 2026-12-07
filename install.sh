@@ -244,6 +244,13 @@ else
 fi
 
 green_echo "INSTALLING ALL HOMEBREW PACKAGES"
+# mas can no longer sign in by itself, the App Store app has to do it
+if brew bundle check --verbose --file "$BOOTSTRAP_DIR/Brewfile" 2> /dev/null \
+    | grep -q '→ App '; then
+    open -a "App Store"
+    read -r -p "Press enter once you've signed in to the App Store... " _ < /dev/tty
+fi
+
 BUNDLE_FAILED=""
 if ! brew bundle --no-upgrade --file "$BOOTSTRAP_DIR/Brewfile"; then
     BUNDLE_FAILED="yes"

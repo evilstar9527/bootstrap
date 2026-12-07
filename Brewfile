@@ -1,8 +1,4 @@
-tap "deskflow/tap"
 tap "farion1231/ccswitch"
-tap "hudochenkov/sshpass", trusted: { formulae: ["sshpass"] }
-tap "stablyai/orca"
-tap "steipete/tap"
 tap "tamtom/tap"
 brew "shellcheck"
 brew "actionlint"
@@ -37,20 +33,36 @@ brew "wget"
 brew "xcodegen"
 brew "xcodes"
 brew "yazi"
+brew "mas"
 brew "tamtom/tap/gplay", trusted: true
 cask "android-commandlinetools"
 cask "android-platform-tools"
 cask "android-studio"
 cask "farion1231/ccswitch/cc-switch"
 cask "codex"
-cask "deskflow/tap/deskflow", trusted: true
 cask "gcloud-cli"
 cask "openpencil"
 cask "orbstack"
-cask "stablyai/orca/orca", trusted: true
+cask "paradev"
 cask "session-manager-plugin"
+cask "chatgpt"
+cask "claude"
+cask "clash-verge-rev"
+cask "feishu"
+cask "folo"
+cask "pen"
+cask "snipaste"
+cask "spokenly"
+cask "tailscale-app"
+cask "wechat"
+cask "wpsoffice"
+cask "zed"
 
 # Installed by hand on the original Mac, needed by the Dock and Desktop setup
 cask "figma"
 cask "ghostty"
 cask "google-chrome"
+
+mas "Developer", id: 640199958
+mas "Microsoft Excel", id: 462058435
+mas "RAR Extractor - Unarchiver", id: 646295438
